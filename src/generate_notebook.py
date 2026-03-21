@@ -24,6 +24,11 @@ try:
     from google.colab import drive
     drive.mount('/content/drive')
     print("Colab Environment Detected")
+    
+    # Download Kaggle data
+    import kagglehub
+    path = kagglehub.competition_download('stanford-rna-3d-folding-2')
+    print("Path to dataset files:", path)
 except ImportError:
     print("Local or Kaggle Environment Detected")"""
     nb.cells.append(new_code_cell(setup_code))
@@ -40,16 +45,24 @@ print(f"PyTorch Version: {torch.__version__}")
 print(f"CUDA Available: {torch.cuda.is_available()}")"""
     nb.cells.append(new_code_cell(imports_code))
 
-    # Read Core Logic from model_kernel.py
-    nb.cells.append(new_markdown_cell("## 2. Core Model Architecture & Logic"))
+    # Read Core Logic and Data Module
+    nb.cells.append(new_markdown_cell("## 2. Core Model Architecture & Data Handling"))
     
     script_dir = os.path.dirname(__file__)
+    data_mod_path = os.path.join(script_dir, 'data_module.py')
     kernel_path = os.path.join(script_dir, 'model_kernel.py')
     
+    # Append Data Module
+    if os.path.exists(data_mod_path):
+        with open(data_mod_path, 'r', encoding='utf-8') as f:
+            data_code = f.read()
+        nb.cells.append(new_code_cell(f"# --- data_module.py ---\n{data_code}"))
+        
+    # Append Kernel Module
     if os.path.exists(kernel_path):
         with open(kernel_path, 'r', encoding='utf-8') as f:
             kernel_code = f.read()
-        nb.cells.append(new_code_cell(kernel_code))
+        nb.cells.append(new_code_cell(f"# --- model_kernel.py ---\n{kernel_code}"))
     else:
         nb.cells.append(new_code_cell("# TODO: Define model_kernel.py in src/"))
 
