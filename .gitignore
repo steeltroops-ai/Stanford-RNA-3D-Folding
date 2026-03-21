@@ -1,0 +1,30 @@
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Kaggle / Models
+*.pth
+*.pt
+model_weights/
+data/
+*.csv
+!test_sequences.csv
+!sample_submission.csv
+
+# IDEs
+.idea/
+.vscode/
+*.swp
