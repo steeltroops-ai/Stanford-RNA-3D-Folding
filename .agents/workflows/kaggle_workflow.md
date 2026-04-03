@@ -1,40 +1,29 @@
 ---
-description: Pipeline for creating, updating, and submitting Kaggle Notebooks synchronized with Google Colab.
+description: Pipeline for building and updating Kaggle notebooks incrementally using numbered execution cells.
 ---
 
-# KAGGLE COLAB TRAINING WORKFLOW
+# SEQUENTIAL CELL EXECUTION WORKFLOW
 
 ## Overview
-This workflow defines the specific steps and constraints required to structure out the Kaggle entry. Because the competition requires a strict notebook file (`submission.csv` via internet-less execution), we manage logical modules via Python files and compile them into a Kaggle Notebook programmatically.
+This workflow dictates the iterative logic creation for notebook construction. In Kaggle and Colab, variable scope is linear. To prevent circular dependencies, logic MUST be built, injected, and executed sequentially, following the numeric prefix naming convention (`01_...`, `02_...`).
 
-## Step 1: Centralized Python Logic Update
-- Modify code within the `src/` directory. 
-- Implement all data preprocessing, modeling (AlphaFold3-like RNA transformers/equi-variant GNNs), and training loops in pure Python.
-- Test logic locally. Write unit tests utilizing synthetic structural data verifying US-align coordinate generation logic.
+## Professional Notebook Generation
+The compiled `colab_kaggle_notebook.ipynb` must adhere to enterprise-grade presentation standards.
+1. The notebook must **hide** all internal system naming conventions (e.g. `02_data_pipeline.py`).
+2. Generated headers must be converted to professional syntax (e.g., `## 2. Data Pipeline`).
+3. Code outputs should be strictly limited to the necessary models and avoid referencing `src/` modules natively in the presentation view.
 
-## Step 2: Notebook Compilation
-Run `generate_notebook.py`. 
-This script reads the logic inside `src/` and converts it directly into code cells, prepending necessary installation blocks and data fetching blocks tailored for Kaggle and Colab.
+## File Architecture Convention
+Any logic added to the pipeline must exist in the `src/` directory explicitly ordered by execution phase:
+- `src/01_env_setup.py` (Kagglehub auth, pip installs)
+- `src/02_data_pipeline.py` (PyTorch Datasets, Sequence parsing)
+- `src/03_model_backbone.py` (Transformer/GNN embeddings)
+- `src/04_coordinate_head.py` (SE(3) refinement, coordinate projection)
+- `src/05_training_loop.py` (Loss functions, model fitting)
+- `src/06_inference_submission.py` (Generating 5 coordinate states per sequence, `submission.csv`)
 
-```bash
-python scripts/generate_notebook.py
-```
-
-## Step 3: Version Control Sync
-Commit and push the python logic and updated notebook to GitHub/GitLab. The commit message must follow professional standards without AI semantics. Example: `feat: implement SE(3) transformer block for coordinate generation`.
-
-```bash
-git add .
-git commit -m "feat: <concise technical description>"
-git push ORIGIN MASTER
-```
-
-## Step 4: Remote Training (Google Colab)
-- Open the synced repository notebook inside Google Colab using the Colab GitHub extension.
-- Use Google Colab GPUs heavily for training the model using the preconfigured data fetching blocks in the notebook.
-- Export trained model weights to W&B Model Registry or a linked HuggingFace dataset for Kaggle ingestion.
-
-## Step 5: Inference & Submission (Kaggle)
-- Pull the `.ipynb` file into Kaggle via GitHub integration.
-- Ensure the internet toggle is set to `False`. The notebook must fetch pre-trained weights from an injected Kaggle dataset.
-- The notebook will parse `test_sequences.csv` and generate `submission.csv` containing the final 5 predictions per sequence.
+## Execution Rules
+1. Never mix concerns. If we are fixing a tensor shape mismatch, we modify `03_model_backbone.py` only.
+2. The user will copy the specific `src/` file into their live connection to verify correctness.
+3. If an error surfaces, the user provides the traceback, and we modify the EXACT numbered script.
+4. Old or unneeded scratch files must be strictly deleted to avoid codebase rot.
